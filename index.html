@@ -65,6 +65,9 @@
   .m.me{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
   .sys{align-self:center;font-size:.78rem;color:var(--muted);text-align:center}
   del{text-decoration:line-through;opacity:.75}
+  .chips{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+  .chips button{font:inherit;font-size:.9rem;background:#fff;color:var(--teal);border:1.5px solid var(--teal);border-radius:999px;padding:.45rem .9rem;cursor:pointer;text-align:left}
+  .chips button:hover{background:var(--teal);color:#fff}
   .tree{display:block;margin:.5rem auto 0}
   .dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#7a8c8a;animation:b 1s infinite}
   .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
@@ -158,7 +161,12 @@
   </div>
   <div id="log">
     <div class="sys">Chat gestart</div>
-    <div class="m bot">Goedemiddag, u spreekt met Jaap, het brein achter de <del>wijn</del> GDA. Blijft u vooral tot het einde chatten: alleen dan kan ik u echt helpen.</div>
+    <div class="m bot">Goedemiddag, u spreekt met Jaap, het brein achter de <del>wijn</del> GDA. Blijft u vooral tot het einde chatten: alleen dan kan ik u echt helpen. Waar gaat uw vraag over?</div>
+    <div class="chips" id="chips">
+      <button type="button">Ik wil een klacht indienen</button>
+      <button type="button">Mijn gegevens zijn gedeeld</button>
+      <button type="button">Het GIS werkt niet</button>
+    </div>
   </div>
   <form id="f">
     <input id="t" placeholder="Typ uw bericht…" autocomplete="off">
@@ -255,7 +263,7 @@
   var H1='Uiteraard. U staat op de wachtlijst. Uw plaats in de rij: nog niet vastgesteld. Alle medewerkers zijn in overleg over het overleg van morgen. Vraagt u er nog eens om, dan kijk ik wat ik kan doen.';
   var MAGDA=[
     'Dag! Magda hier, dé programmamedewerker van de GDA. Voor ik iets voor u doe: wat vond u eigenlijk van Jaap?',
-    'Dank u wel. Ik vond het een prettig gesprek.'
+    'Dank u wel. Ik vond het een heel fijn gesprek.'
   ];
   var FINAL='Ik wens u een fijne kerst en een gelukkig nieuwjaar!';
 
@@ -269,6 +277,7 @@
     panel.setAttribute('aria-label','Chat met Magda');
     st.magda=true;
     await say(MAGDA[0]);
+    addChips(['Uitmuntend, erg behulpzaam!','Euhm...?!']);
   }
 
   async function respond(v){
@@ -277,7 +286,8 @@
     if(st.magda){
       st.m++;
       st.over=true;
-      await say(MAGDA[1]+' '+FINAL);
+      await say(MAGDA[1]);
+      await say(FINAL);
       el('m bot',TREE);
       startFx();
       input.disabled=true;sendBtn.disabled=true;
@@ -286,13 +296,23 @@
     }
     if(HUMAN.test(v)){
       st.h++;
-      if(st.h===1) return say(H1);
+      if(st.h===1){ await say(H1); addChips(['Mag ik een mens spreken?']); return }
       return joinMagda();
     }
     var n=st.n++;
-    if(n<JAAP.length) return say(JAAP[n](v));
+    if(n<JAAP.length){
+      await say(JAAP[n](v));
+      if(n===0) addChips(['Ja','Nee','Pardon!?']);
+      if(n===1) addChips(['Ja','Nee']);
+      if(n===2) addChips(['1','10','Ik wil een mens spreken']);
+      return;
+    }
     // wie het aanbod negeert, wordt na één extra antwoord toch doorgezet naar Magda
-    if(n===JAAP.length) return say(JAAP_LOOP[0]);
+    if(n===JAAP.length){
+      await say(JAAP_LOOP[0]);
+      addChips(['Mag ik een mens spreken?','Ik typ mijn vraag graag nog eens...'],'Ik typ mijn vraag graag nog eens...');
+      return;
+    }
     return joinMagda();
   }
 
@@ -311,14 +331,37 @@
     while(pending.length){await respond(pending.shift())}
     busy=false;
   }
+  function send(v){
+    document.querySelectorAll('.chips').forEach(function(c){c.remove()});
+    el('m me','').textContent=v;
+    pending.push(v);
+    if(!busy)run();
+  }
   document.getElementById('f').onsubmit=function(e){
     e.preventDefault();
     var v=input.value.trim();if(!v||st.over)return;
-    el('m me','').textContent=v;
     input.value='';
-    pending.push(v);
-    if(!busy)run();
+    send(v);
   };
+  function bindChips(box){
+    box.querySelectorAll('button').forEach(function(b){
+      b.onclick=function(e){e.stopPropagation();if(!st.over)send(b.textContent)};
+    });
+  }
+  function addChips(labels,typeLabel){
+    var d=el('chips','');
+    labels.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;d.appendChild(b)});
+    bindChips(d);
+    if(typeLabel){
+      d.querySelectorAll('button').forEach(function(b){
+        if(b.textContent===typeLabel) b.onclick=function(e){
+          e.stopPropagation();d.remove();input.placeholder='Typ uw vraag…';input.focus();
+        };
+      });
+    }
+    log.scrollTop=log.scrollHeight;
+  }
+  bindChips(document.getElementById('chips'));
 
   /* ---- sneeuw en vuurwerk ---- */
   var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),flakes=[],rockets=[],sparks=[],fxOn=false;
