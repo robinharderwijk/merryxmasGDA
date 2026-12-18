@@ -154,7 +154,7 @@
   </div>
   <div id="log">
     <div class="sys">Chat gestart</div>
-    <div class="m bot">Goedemiddag, u spreekt met Jaap, het brein achter de <del>wijn</del> GDA. Waarmee kan ik u van dienst zijn? Blijft u vooral tot het einde chatten: alleen dan kan ik u echt helpen.</div>
+    <div class="m bot">Goedemiddag, u spreekt met Jaap, het brein achter de <del>wijn</del> GDA. Blijft u vooral tot het einde chatten: alleen dan kan ik u echt helpen.</div>
   </div>
   <form id="f">
     <input id="t" placeholder="Typ uw bericht…" autocomplete="off">
@@ -234,11 +234,9 @@
   ];
   var JAAP_LOOP=[
     'Ik lees u. Kunt u uw vraag herhalen in andere woorden? Of u vraagt om een mens, dat kan ook.',
-    'Mijn bevoegdheid reikt tot het stellen van deze vraag: kunt u uw vraag herhalen? Voor al het andere is er een mens, als u erom vraagt.',
     'Uw klacht ging naar de afdeling die klachten beoordeelt, en die stuurde haar naar mij. Waar ging ze ook alweer over?'
   ];
-  var H1='Uiteraard. U staat op de wachtlijst. Uw plaats in de rij: nog niet vastgesteld. Ter bevestiging moet u er nog eens om vragen.';
-  var H2='Alle medewerkers zijn in overleg over het overleg van morgen. Uw ongeduld noteer ik onder ‘geduld’. Vraagt u er nog eens om, dan kijk ik wat ik kan doen.';
+  var H1='Uiteraard. U staat op de wachtlijst. Uw plaats in de rij: nog niet vastgesteld. Alle medewerkers zijn in overleg over het overleg van morgen. Vraagt u er nog eens om, dan kijk ik wat ik kan doen.';
   var MAGDA=[
     'Dag! Magda hier, dé programmamedewerker van de GDA. Voor ik iets voor u doe: wat vond u eigenlijk van Jaap?',
     'Dank u wel. Ik vond het een prettig gesprek.'
@@ -262,23 +260,23 @@
     if(st.final){ return finish(v) }
     if(st.magda){
       st.m++;
-      st.final=true;
-      await say(MAGDA[1]);
-      await say(FINAL);
+      st.over=true;
+      await say(MAGDA[1]+' '+FINAL);
       el('m bot',TREE);
       startFx();
+      input.disabled=true;sendBtn.disabled=true;
+      sys('Gesprek beëindigd');
       return;
     }
     if(HUMAN.test(v)){
       st.h++;
       if(st.h===1) return say(H1);
-      if(st.h===2) return say(H2);
       return joinMagda();
     }
     var n=st.n++;
     if(n<JAAP.length) return say(JAAP[n](v));
     // wie het aanbod negeert, wordt na één extra antwoord toch doorgezet naar Magda
-    if(n<JAAP.length+2) return say(JAAP_LOOP[n-JAAP.length]);
+    if(n===JAAP.length) return say(JAAP_LOOP[0]);
     return joinMagda();
   }
 
