@@ -10,6 +10,7 @@
     --amber:#e0a030; --ink:#1d2b2b; --muted:#5c6b6b; --line:#ddd6c7;
   }
   *{box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:hidden}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--sand);line-height:1.55}
   header{background:var(--paper);border-bottom:1px solid var(--line)}
   .bar{max-width:1080px;margin:0 auto;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
@@ -17,7 +18,8 @@
   .mark{width:44px;height:44px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em}
   .brand strong{display:block;font-family:Georgia,serif;font-size:1.15rem;line-height:1.1}
   .brand span{font-size:.78rem;color:var(--muted)}
-  nav a{color:var(--ink);text-decoration:none;margin-left:1.4rem;font-size:.95rem}
+  nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+  nav a{color:var(--ink);text-decoration:none;font-size:.95rem}
   nav a:hover{color:var(--teal);text-decoration:underline}
   .hero{background:var(--teal);color:#fff}
   .hero .in{max-width:1080px;margin:0 auto;padding:3.2rem 1.25rem 3.6rem}
@@ -25,7 +27,7 @@
   .hero p{max-width:62ch;font-size:1.08rem;margin:0 0 1.6rem;color:#e3f0ee}
   .btn{display:inline-block;background:var(--amber);color:#2b1d00;text-decoration:none;font-weight:700;padding:.8rem 1.4rem;border-radius:8px}
   .btn:hover{background:#f0b440}
-  .btn.ghost{background:transparent;color:#fff;border:2px solid #fff;padding:calc(.8rem - 2px) calc(1.4rem - 2px);margin-left:.7rem}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid #fff;padding:calc(.8rem - 2px) calc(1.4rem - 2px);margin-left:.7rem;margin-top:.5rem}
   .btn.ghost:hover{background:rgba(255,255,255,.14)}
   main{max-width:1080px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
   h2{font-family:Georgia,serif;color:var(--teal-dark);margin:0 0 1rem}
@@ -48,7 +50,7 @@
   #fab{position:fixed;z-index:90;right:24px;bottom:24px;width:62px;height:62px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:1.6rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
   #fab.attn{animation:pulse 1.6s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,160,48,.8),0 8px 24px rgba(0,0,0,.28)}70%{box-shadow:0 0 0 18px rgba(224,160,48,0),0 8px 24px rgba(0,0,0,.28)}100%{box-shadow:0 0 0 0 rgba(224,160,48,0),0 8px 24px rgba(0,0,0,.28)}}
-  #panel{position:fixed;z-index:100;right:24px;bottom:24px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 48px));background:var(--paper);border-radius:16px;box-shadow:0 14px 48px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+  #panel{position:fixed;z-index:100;right:24px;bottom:24px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 48px));height:min(540px,calc(100dvh - 48px));max-height:calc(100dvh - 16px);background:var(--paper);border-radius:16px;box-shadow:0 14px 48px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
   #panel.open{display:flex}
   .ph{background:var(--teal);color:#fff;padding:.8rem 1rem;display:flex;align-items:center;gap:.75rem}
   .av{width:40px;height:40px;border-radius:50%;background:var(--amber);overflow:hidden;flex:none}
@@ -71,6 +73,8 @@
   form input{flex:1;border:0;padding:.9rem 1rem;font:inherit;outline:none}
   form button{border:0;background:var(--teal);color:#fff;padding:0 1.1rem;font-weight:700;cursor:pointer}
   form input:disabled,form button:disabled{background:#eee;cursor:not-allowed}
+
+  @media (max-width:520px){#panel{right:8px;bottom:8px;width:calc(100vw - 16px);height:min(540px,calc(100dvh - 16px))}}
 
   /* slot: nacht, sneeuw en vuurwerk */
   #night{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 100%,rgba(20,30,70,.55),rgba(3,6,20,.8));opacity:0;pointer-events:none;transition:opacity 3s}
@@ -135,7 +139,7 @@
 
 <footer>
   <div class="in">
-    <a href="#">Privacyverklaring</a><a href="#">Toegankelijkheid</a><a href="#">Colofon</a><a href="#">Cookies</a>
+    <a href="#">Privacyverklaring</a> <a href="#">Toegankelijkheid</a> <a href="#">Colofon</a> <a href="#">Cookies</a>
     <p>Deze pagina is een mockup voor een interne grap en wordt niet gepubliceerd als dienstverlening.</p>
   </div>
 </footer>
@@ -191,7 +195,7 @@
 
   /* openen en sluiten */
   setTimeout(function(){fab.classList.add('attn');teaser.classList.add('show')},3000);
-  function open(){panel.classList.add('open');fab.style.display='none';teaser.classList.remove('show');log.scrollTop=log.scrollHeight;input.focus()}
+  function open(){panel.classList.add('open');fab.style.display='none';teaser.classList.remove('show');log.scrollTop=log.scrollHeight;fit();input.focus()}
   function shut(){panel.classList.remove('open');fab.style.display='';fab.classList.remove('attn')}
   document.addEventListener('click',function(e){
     if(panel.classList.contains('open')){
@@ -200,6 +204,18 @@
       e.preventDefault();open()
     }
   });
+  // houd het venster binnen het zichtbare gedeelte (iPhone: adresbalk en toetsenbord)
+  function fit(){
+    var vv=window.visualViewport;if(!vv)return;
+    var small=window.innerWidth<=520, gap=small?8:24;
+    panel.style.height=Math.min(540,vv.height-gap*2)+'px';
+    panel.style.bottom=(window.innerHeight-vv.height-vv.offsetTop+gap)+'px';
+    log.scrollTop=log.scrollHeight;
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',fit);
+    window.visualViewport.addEventListener('scroll',fit);
+  }
   // een klik ergens in het chatvenster zet de cursor in het invoerveld
   panel.addEventListener('click',function(){if(!input.disabled)input.focus()});
   document.getElementById('close').onclick=function(e){e.stopPropagation();shut()};
