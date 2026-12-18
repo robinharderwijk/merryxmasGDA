@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GDA – Gezondheidsdata-autoriteit (interne grap)</title>
+<style>
+  :root{
+    --teal:#0f5c5c; --teal-dark:#0a4141; --sand:#f6f2ea; --paper:#ffffff;
+    --amber:#e0a030; --ink:#1d2b2b; --muted:#5c6b6b; --line:#ddd6c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--sand);line-height:1.55}
+  header{background:var(--paper);border-bottom:1px solid var(--line)}
+  .bar{max-width:1080px;margin:0 auto;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--teal-dark)}
+  .mark{width:44px;height:44px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em}
+  .brand strong{display:block;font-family:Georgia,serif;font-size:1.15rem;line-height:1.1}
+  .brand span{font-size:.78rem;color:var(--muted)}
+  nav a{color:var(--ink);text-decoration:none;margin-left:1.4rem;font-size:.95rem}
+  nav a:hover{color:var(--teal);text-decoration:underline}
+  .hero{background:var(--teal);color:#fff}
+  .hero .in{max-width:1080px;margin:0 auto;padding:3.2rem 1.25rem 3.6rem}
+  .hero h1{font-family:Georgia,serif;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.15;margin:0 0 1rem;max-width:20ch}
+  .hero p{max-width:62ch;font-size:1.08rem;margin:0 0 1.6rem;color:#e3f0ee}
+  .btn{display:inline-block;background:var(--amber);color:#2b1d00;text-decoration:none;font-weight:700;padding:.8rem 1.4rem;border-radius:8px}
+  .btn:hover{background:#f0b440}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid #fff;padding:calc(.8rem - 2px) calc(1.4rem - 2px);margin-left:.7rem}
+  .btn.ghost:hover{background:rgba(255,255,255,.14)}
+  main{max-width:1080px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+  h2{font-family:Georgia,serif;color:var(--teal-dark);margin:0 0 1rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin-bottom:2.5rem}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1.4rem}
+  .card h3{margin:.2rem 0 .5rem;font-family:Georgia,serif;color:var(--teal)}
+  .card p{margin:0 0 .9rem;color:var(--muted);font-size:.96rem}
+  .card a{color:var(--teal);font-weight:600}
+  .facts{background:var(--paper);border-left:6px solid var(--amber);border-radius:6px;padding:1.2rem 1.4rem;margin-bottom:2rem}
+  .facts dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1.4rem}
+  .facts dt{font-weight:700}
+  .facts dd{margin:0;color:var(--muted)}
+  footer{background:var(--teal-dark);color:#cfe3e0;font-size:.88rem}
+  footer .in{max-width:1080px;margin:0 auto;padding:1.6rem 1.25rem}
+  footer a{color:#fff;margin-right:1.2rem}
+
+  /* chat widget */
+  #teaser{position:fixed;z-index:90;right:24px;bottom:96px;max-width:270px;background:var(--paper);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:.8rem 1rem;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.93rem;opacity:0;transform:translateY(10px);pointer-events:none;transition:.35s}
+  #teaser.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+  #fab{position:fixed;z-index:90;right:24px;bottom:24px;width:62px;height:62px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:1.6rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  #fab.attn{animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,160,48,.8),0 8px 24px rgba(0,0,0,.28)}70%{box-shadow:0 0 0 18px rgba(224,160,48,0),0 8px 24px rgba(0,0,0,.28)}100%{box-shadow:0 0 0 0 rgba(224,160,48,0),0 8px 24px rgba(0,0,0,.28)}}
+  #panel{position:fixed;z-index:100;right:24px;bottom:24px;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 48px));background:var(--paper);border-radius:16px;box-shadow:0 14px 48px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+  #panel.open{display:flex}
+  .ph{background:var(--teal);color:#fff;padding:.8rem 1rem;display:flex;align-items:center;gap:.75rem}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--amber);overflow:hidden;flex:none}
+  .av.magda{background:#c9b6e8}
+  .av svg{display:block}
+  .ph b{display:block;line-height:1.15}
+  .ph small{color:#cfe3e0}
+  .ph button{margin-left:auto;background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer}
+  #log{flex:1;overflow:auto;padding:1rem;background:#fbf9f4;display:flex;flex-direction:column;gap:.6rem}
+  .m{max-width:84%;padding:.6rem .85rem;border-radius:12px;font-size:.93rem}
+  .m.bot{background:#e8efee;align-self:flex-start;border-bottom-left-radius:3px}
+  .m.me{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+  .sys{align-self:center;font-size:.78rem;color:var(--muted);text-align:center}
+  del{text-decoration:line-through;opacity:.75}
+  .tree{display:block;margin:.5rem auto 0}
+  .dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#7a8c8a;animation:b 1s infinite}
+  .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+  form{display:flex;border-top:1px solid var(--line)}
+  form input{flex:1;border:0;padding:.9rem 1rem;font:inherit;outline:none}
+  form button{border:0;background:var(--teal);color:#fff;padding:0 1.1rem;font-weight:700;cursor:pointer}
+  form input:disabled,form button:disabled{background:#eee;cursor:not-allowed}
+
+  /* slot: nacht, sneeuw en vuurwerk */
+  #night{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 100%,rgba(20,30,70,.55),rgba(3,6,20,.8));opacity:0;pointer-events:none;transition:opacity 3s}
+  #night.on{opacity:1}
+  #fx{position:fixed;inset:0;z-index:50;pointer-events:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#">
+      <div class="mark">GDA</div>
+      <div><strong>Gezondheidsdata-autoriteit</strong><span>Toezicht op het gebruik van gezondheidsgegevens</span></div>
+    </a>
+    <nav>
+      <a href="#">Over de GDA</a>
+      <a href="#klacht">Klacht indienen</a>
+      <a href="#">Uw rechten</a>
+      <a href="#">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="in">
+    <h1>Uw gezondheidsgegevens. Uw rechten.</h1>
+    <p>De Gezondheidsdata-autoriteit (GDA) houdt toezicht op de manier waarop gezondheidsgegevens worden gebruikt en gedeeld. Bent u het niet eens met hoe er met uw gegevens is omgegaan, of werkt het gezondheidsinformatiestelsel (GIS) niet zoals het hoort? Dan kunt u bij ons een klacht indienen.</p>
+    <a class="btn" href="#klacht">Dien een klacht in</a>
+    <a class="btn ghost" href="#">Vraag om hulp</a>
+  </div>
+</section>
+
+<main>
+  <h2 id="klacht">Waar kunt u terecht?</h2>
+  <div class="cards">
+    <article class="card">
+      <h3>Klacht over uw gegevens</h3>
+      <p>Is er zonder uw medeweten in uw dossier gekeken, of zijn uw gegevens gedeeld terwijl u daar geen toestemming voor gaf?</p>
+      <a href="#">Meld een gegevensklacht</a>
+    </article>
+    <article class="card">
+      <h3>Klacht over het GIS</h3>
+      <p>Wilt u melden dat het gezondheidsinformatiestelsel niet beschikbaar is, fouten bevat of anders werkt dan beloofd?</p>
+      <a href="#">Meld een storing of fout</a>
+    </article>
+    <article class="card">
+      <h3>Stand van uw klacht</h3>
+      <p>Heeft u al een klacht ingediend en wilt u weten hoe ver wij zijn? Houd uw zaaknummer bij de hand.</p>
+      <a href="#">Bekijk de voortgang</a>
+    </article>
+  </div>
+
+  <div class="facts">
+    <dl>
+      <dt>Gemiddelde behandeltijd</dt><dd>Nog niet bekend</dd>
+      <dt>Telefonisch bereikbaar</dt><dd>Zie chat</dd>
+      <dt>Chat</dt><dd>Onze digitale medewerker staat rechtsonder voor u klaar.</dd>
+    </dl>
+  </div>
+</main>
+
+<footer>
+  <div class="in">
+    <a href="#">Privacyverklaring</a><a href="#">Toegankelijkheid</a><a href="#">Colofon</a><a href="#">Cookies</a>
+    <p>Deze pagina is een mockup voor een interne grap en wordt niet gepubliceerd als dienstverlening.</p>
+  </div>
+</footer>
+
+<div id="night"></div>
+<canvas id="fx"></canvas>
+
+<div id="teaser">Goedemiddag! Ik ben Jaap, het brein achter de <del>wijn</del> GDA. Waarmee kan ik u van dienst zijn?</div>
+<button id="fab" aria-label="Chat openen">💬</button>
+
+<section id="panel" aria-label="Chat met Jaap">
+  <div class="ph">
+    <div class="av" id="av"></div>
+    <div><b id="hname">Jaap</b><small id="hsub">Digitale medewerker · GDA</small></div>
+    <button id="close" aria-label="Chat sluiten">×</button>
+  </div>
+  <div id="log">
+    <div class="sys">Chat gestart</div>
+    <div class="m bot">Goedemiddag, u spreekt met Jaap, het brein achter de <del>wijn</del> GDA. Waarmee kan ik u van dienst zijn? Blijft u vooral tot het einde chatten: alleen dan kan ik u echt helpen.</div>
+  </div>
+  <form id="f">
+    <input id="t" placeholder="Typ uw bericht…" autocomplete="off">
+    <button id="send">Stuur</button>
+  </form>
+</section>
+
+<script>
+(function(){
+  var teaser=document.getElementById('teaser'), fab=document.getElementById('fab'),
+      panel=document.getElementById('panel'), log=document.getElementById('log'),
+      av=document.getElementById('av'), hname=document.getElementById('hname'), hsub=document.getElementById('hsub'),
+      input=document.getElementById('t'), sendBtn=document.getElementById('send');
+
+  /* avatars */
+  var AV_JAAP='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">'+
+    '<circle cx="14" cy="12" r="4.6" fill="#fff"/><circle cx="26" cy="12" r="4.6" fill="#fff"/>'+
+    '<circle cx="14.8" cy="12.4" r="2" fill="#1d2b2b"/><circle cx="26.8" cy="12.4" r="2" fill="#1d2b2b"/>'+
+    '<text x="20" y="35" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="25" fill="#2b1d00">J</text></svg>';
+  var AV_MAGDA='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">'+
+    '<circle cx="14" cy="12" r="4.6" fill="#fff"/><circle cx="26" cy="12" r="4.6" fill="#fff"/>'+
+    '<circle cx="14.8" cy="12.4" r="2" fill="#1d2b2b"/><circle cx="26.8" cy="12.4" r="2" fill="#1d2b2b"/>'+
+    '<text x="20" y="35" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="25" fill="#3b2a5c">M</text></svg>';
+
+  av.innerHTML=AV_JAAP;
+
+  var TREE='<svg class="tree" viewBox="0 0 120 140" width="110" height="128" aria-label="Kerstboom">'+
+    '<polygon points="60,6 64,18 77,18 67,26 71,38 60,31 49,38 53,26 43,18 56,18" fill="#f5c542"/>'+
+    '<polygon points="60,22 36,60 84,60" fill="#1f7a3a"/><polygon points="60,42 28,86 92,86" fill="#23903f"/>'+
+    '<polygon points="60,66 20,116 100,116" fill="#2aa84a"/><rect x="53" y="116" width="14" height="18" fill="#6b4423"/>'+
+    '<circle cx="52" cy="50" r="3.5" fill="#e03b3b"/><circle cx="68" cy="56" r="3.5" fill="#f5c542"/>'+
+    '<circle cx="44" cy="78" r="3.5" fill="#4aa3ff"/><circle cx="74" cy="80" r="3.5" fill="#e03b3b"/>'+
+    '<circle cx="36" cy="104" r="3.5" fill="#f5c542"/><circle cx="60" cy="96" r="3.5" fill="#4aa3ff"/><circle cx="84" cy="106" r="3.5" fill="#e03b3b"/></svg>';
+
+  /* openen en sluiten */
+  setTimeout(function(){fab.classList.add('attn');teaser.classList.add('show')},3000);
+  function open(){panel.classList.add('open');fab.style.display='none';teaser.classList.remove('show');log.scrollTop=log.scrollHeight;input.focus()}
+  function shut(){panel.classList.remove('open');fab.style.display='';fab.classList.remove('attn')}
+  document.addEventListener('click',function(e){
+    if(panel.classList.contains('open')){
+      if(!panel.contains(e.target)){e.preventDefault();shut()}
+    }else{
+      e.preventDefault();open()
+    }
+  });
+  // een klik ergens in het chatvenster zet de cursor in het invoerveld
+  panel.addEventListener('click',function(){if(!input.disabled)input.focus()});
+  document.getElementById('close').onclick=function(e){e.stopPropagation();shut()};
+
+  /* berichten */
+  function el(c,html){var d=document.createElement('div');d.className=c;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  async function say(html){
+    var t=el('m bot','<span class="dots"><span></span><span></span><span></span></span>');
+    await sleep(900+Math.min(html.length*12,1500));
+    t.innerHTML=html;log.scrollTop=log.scrollHeight;
+  }
+  function sys(text){el('sys',text)}
+
+  /* ---- het script ---- */
+  var HUMAN=/\bmens\b|\bmensen\b|medewerker|\bpersoon\b|collega|bellen|telefoon|doorverbind|helpdesk|echt iemand|iemand spreken|met iemand|geen bot|geen robot|robot|\bbot\b/i;
+  var WISH=/kerst|jaarwissel|gelukkig|fijne|prettig|ook|jullie|jij|bedankt|dank|feest/i;
+  var TOPICS=['het wijzigen van uw postadres','de openingstijden van de afdeling openingstijden','het opvragen van een kopie van een eerdere kopie','het indienen van een compliment'];
+  var st={n:0,h:0,magda:false,m:0,final:false,over:false,topic:''};
+
+  function pickTopic(v){
+    if(/gegevens|data|dossier/i.test(v)) return 'het wijzigen van uw postadres';
+    if(/klacht/i.test(v)) return 'het indienen van een compliment';
+    if(/storing|gis|systeem|stelsel/i.test(v)) return 'de openingstijden van het gezondheidsinformatiestelsel';
+    return TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  }
+
+  var JAAP=[
+    function(){return 'Dank voor uw bericht. Ik heb uw zaaknummer nodig. Dat krijgt u na het indienen van uw klacht. Indienen kan met een zaaknummer. Heeft u er al een?'},
+    function(v){st.topic=pickTopic(v);return 'Als ik u goed begrijp, gaat uw vraag over '+st.topic+'. Klopt dat?'},
+    function(){return 'Om een mens te spreken, vraagt u daar gewoon om. Eerst nog één korte vraag: hoe tevreden bent u over uw eigen vraag, van 1 tot 10?'}
+  ];
+  var JAAP_LOOP=[
+    'Ik lees u. Kunt u uw vraag herhalen in andere woorden? Of u vraagt om een mens, dat kan ook.',
+    'Mijn bevoegdheid reikt tot het stellen van deze vraag: kunt u uw vraag herhalen? Voor al het andere is er een mens, als u erom vraagt.',
+    'Uw klacht ging naar de afdeling die klachten beoordeelt, en die stuurde haar naar mij. Waar ging ze ook alweer over?'
+  ];
+  var H1='Uiteraard. U staat op de wachtlijst. Uw plaats in de rij: nog niet vastgesteld. Ter bevestiging moet u er nog eens om vragen.';
+  var H2='Alle medewerkers zijn in overleg over het overleg van morgen. Uw ongeduld noteer ik onder ‘geduld’. Vraagt u er nog eens om, dan kijk ik wat ik kan doen.';
+  var MAGDA=[
+    'Dag! Magda hier, dé programmamedewerker van de GDA. Voor ik iets voor u doe: wat vond u eigenlijk van Jaap?',
+    'Dank u wel. Ik vond het een prettig gesprek.'
+  ];
+  var FINAL='Ik wens u een fijne kerst en een gelukkig nieuwjaar!';
+
+  async function joinMagda(){
+    await say('Ik draag u over aan een collega. Een ogenblik.');
+    sys('Jaap heeft het gesprek verlaten');
+    await sleep(1400);
+    sys('Magda is toegevoegd aan het gesprek');
+    av.className='av magda';av.innerHTML=AV_MAGDA;
+    hname.textContent='Magda';hsub.textContent='Menselijke medewerker - GDA';
+    panel.setAttribute('aria-label','Chat met Magda');
+    st.magda=true;
+    await say(MAGDA[0]);
+  }
+
+  async function respond(v){
+    if(st.over) return;
+    if(st.final){ return finish(v) }
+    if(st.magda){
+      st.m++;
+      st.final=true;
+      await say(MAGDA[1]);
+      await say(FINAL);
+      el('m bot',TREE);
+      startFx();
+      return;
+    }
+    if(HUMAN.test(v)){
+      st.h++;
+      if(st.h===1) return say(H1);
+      if(st.h===2) return say(H2);
+      return joinMagda();
+    }
+    var n=st.n++;
+    if(n<JAAP.length) return say(JAAP[n](v));
+    // wie het aanbod negeert, wordt na één extra antwoord toch doorgezet naar Magda
+    if(n<JAAP.length+2) return say(JAAP_LOOP[n-JAAP.length]);
+    return joinMagda();
+  }
+
+  async function finish(v){
+    st.over=true;
+    input.disabled=true;sendBtn.disabled=true;
+    await say(WISH.test(v)?'Dank u wel, dat wensen wij u ook toe!':'Ik beschouw dat als een wederzijdse wens. Fijne feestdagen!');
+    sys('Gesprek beëindigd – de GDA wenst u fijne feestdagen');
+    startFx();
+  }
+
+  /* wachtrij zodat berichten netjes na elkaar worden afgehandeld */
+  var pending=[],busy=false;
+  async function run(){
+    busy=true;
+    while(pending.length){await respond(pending.shift())}
+    busy=false;
+  }
+  document.getElementById('f').onsubmit=function(e){
+    e.preventDefault();
+    var v=input.value.trim();if(!v||st.over)return;
+    el('m me','').textContent=v;
+    input.value='';
+    pending.push(v);
+    if(!busy)run();
+  };
+
+  /* ---- sneeuw en vuurwerk ---- */
+  var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),flakes=[],rockets=[],sparks=[],fxOn=false;
+  function size(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+  size();window.addEventListener('resize',size);
+  function startFx(){
+    if(fxOn)return;fxOn=true;
+    document.getElementById('night').classList.add('on');
+    for(var i=0;i<170;i++)flakes.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*3,v:.5+Math.random()*1.5,p:Math.random()*6.28});
+    frame();
+  }
+  function launch(){
+    rockets.push({x:cv.width*(.1+Math.random()*.8),y:cv.height,vy:-(7+Math.random()*4),ty:cv.height*(.12+Math.random()*.35),h:Math.floor(Math.random()*360)});
+  }
+  function burst(r){
+    var n=70+Math.floor(Math.random()*40);
+    for(var i=0;i<n;i++){
+      var a=Math.random()*6.283,s=Math.random()*5;
+      sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70+Math.random()*50,m:120,h:r.h+Math.random()*30});
+    }
+  }
+  function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='rgba(255,255,255,.88)';
+    flakes.forEach(function(f){
+      f.p+=.02;f.y+=f.v;f.x+=Math.sin(f.p)*.6;
+      if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+    });
+    if(Math.random()<.035)launch();
+    rockets=rockets.filter(function(r){
+      r.y+=r.vy;r.vy*=.985;
+      ctx.fillStyle='#ffe9a8';ctx.fillRect(r.x-1.5,r.y,3,8);
+      if(r.y<=r.ty||r.vy>-1.5){burst(r);return false}
+      return true;
+    });
+    sparks=sparks.filter(function(s){
+      s.x+=s.vx;s.y+=s.vy;s.vy+=.045;s.vx*=.987;s.vy*=.987;s.l--;
+      if(s.l<=0)return false;
+      ctx.globalAlpha=Math.min(1,s.l/40);
+      ctx.fillStyle='hsl('+s.h+',100%,62%)';
+      ctx.beginPath();ctx.arc(s.x,s.y,2,0,6.283);ctx.fill();
+      ctx.globalAlpha=1;
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
